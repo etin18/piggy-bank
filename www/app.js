@@ -14,7 +14,7 @@
 /* ---------- 常數 ---------- */
 
 /** 改動 www/ 的內容時跟 sw.js 的 VERSION 一起加號，設定頁看得到，用來確認手機拿到的是不是新版 */
-const APP_VERSION = 'v37';
+const APP_VERSION = 'v38';
 
 /**
  * 後端最後一次「真的需要重新部署」的版本。
@@ -5255,6 +5255,22 @@ function bindEvents() {
   $('btn-sync-now').addEventListener('click', () => sync({ silent: false }));
   $('btn-export-trades').addEventListener('click', exportTrades);
   $('btn-export-dividends').addEventListener('click', exportDividends);
+
+  // 點版號那行：顯示畫面尺寸的偵測數據，排查「系統列蓋住畫面」時截圖用（偵測在 index.html）
+  $('version-text').addEventListener('click', () => {
+    const el = $('inset-diag');
+    if (!el.hidden) { el.hidden = true; return; }
+    const d = window.__insetDiag || {};
+    const css = getComputedStyle(document.documentElement);
+    const browser = (navigator.userAgent.match(/(SamsungBrowser|Chrome|Version)\/[\d.]+/) || [''])[0];
+    el.textContent = [
+      `視窗 ${innerWidth}×${innerHeight} · 螢幕 ${screen.width}×${screen.height}（可用 ${screen.availHeight}）· DPR ${devicePixelRatio}`,
+      `系統回報留白 上 ${d.envT ?? '—'} 下 ${d.envB ?? '—'} · 自動補留白 ${d.covered ? '是' : '否'}`
+        + `（上 ${css.getPropertyValue('--safe-t').trim()} 下 ${css.getPropertyValue('--safe-b').trim()}）`,
+      `${browser} · ${matchMedia('(display-mode: standalone)').matches ? 'App 模式' : '瀏覽器分頁'}`,
+    ].join('\n');
+    el.hidden = false;
+  });
 
   // ---- 系統 ----
   window.addEventListener('online', () => sync());
